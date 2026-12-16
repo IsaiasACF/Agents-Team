@@ -23,7 +23,7 @@ CLAUDE.md                 Reglas del proyecto. Rellénalo en cada proyecto nuevo
     tester.md             Tester (con hook)
     reviewer.md           Revisor de solo lectura
   hooks/tests_only.py     Impide al tester escribir fuera de tests/
-  settings.json           Permisos: permite tests y git de lectura, bloquea push y .env
+  settings.json           Permisos (permite tests y git de lectura, bloquea push y .env) y plugin Agents Observe
 ```
 
 ## Empezar un proyecto nuevo con esta base
@@ -70,6 +70,38 @@ Probarlo a mano:
 echo '{"tool_input":{"file_path":"src/app.py"}}' | python .claude/hooks/tests_only.py; echo $?         # 2 = bloqueado
 echo '{"tool_input":{"file_path":"tests/test_app.py"}}' | python .claude/hooks/tests_only.py; echo $?  # 0 = permitido
 ```
+
+## Ver al equipo trabajando: Agents Observe
+
+El repo incluye [Agents Observe](https://github.com/simple10/agents-observe), un panel web en vivo
+que muestra qué agente está trabajando, quién lanzó a quién (orquestador → implementer → tester → reviewer),
+qué herramientas usa cada uno y cuántos tokens gasta. También permite repetir una sesión completa.
+
+`.claude/settings.json` ya registra el plugin, así que al abrir el proyecto y confiar en la carpeta
+Claude Code ofrece instalarlo. Si no aparece, instálalo a mano:
+
+```bash
+claude plugin marketplace add simple10/agents-observe
+claude plugin install agents-observe
+```
+
+**Requisitos** (si falta alguno, el plugin no carga):
+
+- **Docker** abierto (el servidor corre en un contenedor). En Windows: Docker Desktop.
+- **Node.js** (los hooks corren con `node`).
+- **Bash**. En Windows viene con Git for Windows (Git Bash).
+
+**Uso:**
+
+1. Abre Docker y lanza `claude --agent orchestrator` como siempre.
+2. Abre el panel en http://localhost:4981 (si el puerto está ocupado usa otro; `/observe status` te dice cuál).
+3. Comandos dentro de Claude Code: `/observe` (abrir panel), `/observe status`, `/observe stats`,
+   `/observe start`, `/observe stop`, `/observe restart`, `/observe logs`, `/observe debug` (si algo falla).
+
+Para fijar el puerto, define `AGENTS_OBSERVE_SERVER_PORT` en el bloque `env` de tu `~/.claude/settings.json`.
+
+**Si no lo quieres en un proyecto:** borra los bloques `extraKnownMarketplaces` y `enabledPlugins`
+de `.claude/settings.json`, o desinstálalo con `claude plugin uninstall agents-observe`.
 
 ## Reglas del equipo
 
