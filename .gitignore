@@ -1,0 +1,12 @@
+# Secretos
+.env
+.env.*
+
+# Configuración local de cada herramienta
+.claude/settings.local.json
+.claude/worktrees/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
